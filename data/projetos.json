@@ -1,13 +1,151 @@
 {
-  "_como_atualizar": "Este arquivo alimenta o dashboard. O WES atualiza 'fase' e 'checklist' no fim de cada gate; 'auditoria' vem de: node scripts/lint-tokens.mjs <src> --json. Campo null = ainda não informado (o dashboard mostra assim, sem inventar).",
+  "_como_atualizar": "Este arquivo alimenta o dashboard. O WES atualiza 'fase' e 'checklist' no fim de cada gate; 'auditoria' vem de: node scripts/lint-tokens.mjs <src> --json. Campo null = ainda não informado (o dashboard mostra assim, sem inventar). 'status': entregue | construcao | teste. 'url': site publicado (abre na prévia do detalhe).",
   "projetos": [
-    { "id": "cr-psicologia", "nome": "CR Psicologia e Saúde", "repo": "ka4gma/cr-psicologia", "tema": "cr-psicologia", "conceito": "Renda de Bilro", "designMd": true, "fase": null, "auditoria": { "data": "2026-12-09", "hex": 34, "rgb": 38, "px": 132, "fonte": 0 }, "checklist": {} },
-    { "id": "nutri-juliano", "nome": "Juliano Barcelos, Nutrição", "repo": "ka4gma/nutri-juliano", "tema": "nutri-juliano", "conceito": "Editorial de Precisão", "designMd": true, "fase": null, "auditoria": { "data": "2026-12-09", "hex": 22, "rgb": 6, "px": 248, "fonte": 0 }, "checklist": {} },
-    { "id": "lumina-curae", "nome": "Lumina Curae", "repo": "ka4gma/lumina-curae-previa", "tema": "lumina-curae", "conceito": null, "designMd": false, "fase": null, "auditoria": null, "checklist": {} },
-    { "id": "amanda-figueiredo", "nome": "Amanda Figueiredo", "repo": "ka4gma/amanda-figueiredo-previa", "tema": "amanda-figueiredo", "conceito": null, "designMd": false, "fase": null, "auditoria": { "data": "2026-12-09", "hex": 32, "rgb": 13, "px": 14, "fonte": 4 }, "checklist": {} },
-    { "id": "diniz-leite", "nome": "Diniz Leite Arquitetura", "repo": "ka4gma/diniz-leite-redesign", "tema": "diniz-leite", "conceito": null, "designMd": false, "fase": null, "auditoria": { "data": "2026-12-09", "hex": 54, "rgb": 30, "px": 34, "fonte": 3 }, "checklist": {} },
-    { "id": "danilo-portfolio", "nome": "Danilo, portfólio", "repo": "ka4gma/danilo-portfolio-preview", "tema": null, "conceito": null, "designMd": false, "fase": null, "auditoria": { "data": "2026-12-09", "hex": 42, "rgb": 36, "px": 576, "fonte": 0 }, "checklist": {} },
-    { "id": "davi-fazendinha", "nome": "Davi, Fazendinha", "repo": "ka4gma/davi-fazendinha", "tema": null, "conceito": null, "designMd": false, "fase": null, "auditoria": { "data": "2026-12-09", "hex": 95, "rgb": 47, "px": 38, "fonte": 0 }, "checklist": {} },
-    { "id": "4plain-playground", "nome": "4plain Digital Playground", "repo": "ka4gma/4plain-digital-playground", "tema": null, "conceito": "Plain Sight", "designMd": false, "fase": null, "auditoria": { "data": "2026-12-09", "hex": 36, "rgb": 13, "px": 75, "fonte": 0 }, "checklist": {} }
+    {
+      "id": "cr-psicologia",
+      "nome": "CR Psicologia e Saúde",
+      "repo": "ka4gma/cr-psicologia",
+      "tema": "cr-psicologia",
+      "conceito": "Renda de Bilro",
+      "designMd": true,
+      "fase": null,
+      "status": "construcao",
+      "url": "https://ka4gma.github.io/cr-psicologia/",
+      "auditoria": {
+        "data": "2026-12-09",
+        "hex": 34,
+        "rgb": 38,
+        "px": 132,
+        "fonte": 0
+      },
+      "checklist": {}
+    },
+    {
+      "id": "nutri-juliano",
+      "nome": "Juliano Barcelos, Nutrição",
+      "repo": "ka4gma/nutri-juliano",
+      "tema": "nutri-juliano",
+      "conceito": "Editorial de Precisão",
+      "designMd": true,
+      "fase": null,
+      "status": "teste",
+      "url": "https://ka4gma.github.io/nutri-juliano/",
+      "auditoria": {
+        "data": "2026-12-09",
+        "hex": 22,
+        "rgb": 6,
+        "px": 248,
+        "fonte": 0
+      },
+      "checklist": {}
+    },
+    {
+      "id": "lumina-curae",
+      "nome": "Lumina Curae",
+      "repo": "ka4gma/lumina-curae-previa",
+      "tema": "lumina-curae",
+      "conceito": null,
+      "designMd": false,
+      "fase": null,
+      "status": "teste",
+      "url": "https://ka4gma.github.io/lumina-curae-previa/",
+      "auditoria": null,
+      "checklist": {}
+    },
+    {
+      "id": "amanda-figueiredo",
+      "nome": "Amanda Figueiredo",
+      "repo": "ka4gma/amanda-figueiredo-previa",
+      "tema": "amanda-figueiredo",
+      "conceito": null,
+      "designMd": false,
+      "fase": null,
+      "status": "teste",
+      "url": "https://ka4gma.github.io/amanda-figueiredo-previa/",
+      "auditoria": {
+        "data": "2026-12-09",
+        "hex": 32,
+        "rgb": 13,
+        "px": 14,
+        "fonte": 4
+      },
+      "checklist": {}
+    },
+    {
+      "id": "diniz-leite",
+      "nome": "Diniz Leite Arquitetura",
+      "repo": "ka4gma/diniz-leite-redesign",
+      "tema": "diniz-leite",
+      "conceito": null,
+      "designMd": false,
+      "fase": null,
+      "status": "teste",
+      "url": "https://ka4gma.github.io/diniz-leite-redesign/",
+      "auditoria": {
+        "data": "2026-12-09",
+        "hex": 54,
+        "rgb": 30,
+        "px": 34,
+        "fonte": 3
+      },
+      "checklist": {}
+    },
+    {
+      "id": "danilo-portfolio",
+      "nome": "Danilo, portfólio",
+      "repo": "ka4gma/danilo-portfolio-preview",
+      "tema": null,
+      "conceito": null,
+      "designMd": false,
+      "fase": 7,
+      "status": "entregue",
+      "url": "https://ka4gma.github.io/danilo-portfolio-preview/",
+      "auditoria": {
+        "data": "2026-12-09",
+        "hex": 42,
+        "rgb": 36,
+        "px": 576,
+        "fonte": 0
+      },
+      "checklist": {}
+    },
+    {
+      "id": "davi-fazendinha",
+      "nome": "Davi, Fazendinha",
+      "repo": "ka4gma/davi-fazendinha",
+      "tema": null,
+      "conceito": null,
+      "designMd": false,
+      "fase": null,
+      "status": "teste",
+      "url": "https://ka4gma.github.io/davi-fazendinha/",
+      "auditoria": {
+        "data": "2026-12-09",
+        "hex": 95,
+        "rgb": 47,
+        "px": 38,
+        "fonte": 0
+      },
+      "checklist": {}
+    },
+    {
+      "id": "4plain-playground",
+      "nome": "4plain Digital Playground",
+      "repo": "ka4gma/4plain-digital-playground",
+      "tema": null,
+      "conceito": "Plain Sight",
+      "designMd": false,
+      "fase": null,
+      "status": "teste",
+      "url": "https://ka4gma.github.io/4plain-digital-playground/",
+      "auditoria": {
+        "data": "2026-12-09",
+        "hex": 36,
+        "rgb": 13,
+        "px": 75,
+        "fonte": 0
+      },
+      "checklist": {}
+    }
   ]
 }

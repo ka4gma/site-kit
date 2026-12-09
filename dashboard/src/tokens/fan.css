@@ -38,3 +38,13 @@
   --fan-hair: 1px;
   --fan-ring: 2px;
 }
+
+.dash {
+  --fan-build: #1f4f9e;
+  --fan-build-tint: #e1eafa;
+  --fan-done-tint: #dff0e5;
+  --fan-test-tint: #e6e9ec;
+  --fan-frame-desktop: 80rem;
+  --fan-frame-mobile: 24.375rem;
+  --fan-frame-h: 45rem;
+}

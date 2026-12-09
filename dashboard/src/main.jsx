@@ -46,7 +46,14 @@ const PROJETOS = data.projetos.map((p) => ({
   nivel: nivel(p),
   feitos: Object.values(p.checklist || {}).filter(Boolean).length,
 }));
-const porAtencao = (a, b) => NIVEIS[a.nivel].ordem - NIVEIS[b.nivel].ordem || (b.total ?? -1) - (a.total ?? -1) || a.nome.localeCompare(b.nome);
+// Situação do projeto: trabalho de cliente vem antes dos testes; entregue fecha a fila.
+const STATUS = {
+  construcao: { rotulo: "Em construção", ordem: 0 },
+  teste: { rotulo: "Teste", ordem: 1 },
+  entregue: { rotulo: "Entregue", ordem: 2 },
+};
+const ordemStatus = (p) => STATUS[p.status]?.ordem ?? 9;
+const porAtencao = (a, b) => ordemStatus(a) - ordemStatus(b) || NIVEIS[a.nivel].ordem - NIVEIS[b.nivel].ordem || (b.total ?? -1) - (a.total ?? -1) || a.nome.localeCompare(b.nome);
 
 function useRoute() {
   const [hash, setHash] = useState(location.hash);
@@ -59,6 +66,41 @@ const Vazio = ({ motivo }) => <span className="dash__empty" title={motivo}>—<s
 
 function Nivel({ n }) {
   return <span className="lvl" data-lvl={n}>{NIVEIS[n].rotulo}</span>;
+}
+
+function Status({ s }) {
+  if (!STATUS[s]) return <Vazio motivo="Situação não informada" />;
+  return <span className="status" data-status={s}>{STATUS[s].rotulo}</span>;
+}
+
+const IconeExterno = () => (
+  <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M5 2H2.5A.5.5 0 0 0 2 2.5v7a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5V7M7 2h3v3M10 2 5.5 6.5" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+function LinkSite({ url, children = "Abrir site" }) {
+  if (!url) return <Vazio motivo="Sem site publicado" />;
+  return <a className="ext" href={url} target="_blank" rel="noreferrer">{children}<IconeExterno /><span className="sr-only"> (abre em nova aba)</span></a>;
+}
+
+function Previa({ p }) {
+  const [largura, setLargura] = useState("desktop");
+  if (!p.url) return <p className="dash__muted">Este projeto ainda não tem site publicado.</p>;
+  return (
+    <section className="preview" aria-labelledby="previa-titulo">
+      <div className="preview__bar">
+        <h2 id="previa-titulo">Site</h2>
+        <div className="seg" role="group" aria-label="Largura da prévia">
+          {[["desktop", "Desktop"], ["celular", "Celular"]].map(([v, r]) => (
+            <button key={v} type="button" aria-pressed={largura === v} onClick={() => setLargura(v)}>{r}</button>
+          ))}
+        </div>
+        <span className="preview__url">{p.url.replace(/^https:\/\//, "")}</span>
+        <LinkSite url={p.url}>Abrir em nova aba</LinkSite>
+      </div>
+      <div className="preview__stage" data-largura={largura}>
+        <iframe src={p.url} title={`Prévia do site ${p.nome}`} loading="lazy" />
+      </div>
+    </section>
+  );
 }
 
 function Strip({ tema }) {
@@ -88,6 +130,7 @@ function Lamina({ p, estatica, style, onFocus, onBlur, onMouseEnter, onMouseLeav
           <span className="blade__code-label"> {p.total === null ? "não medido" : "valores soltos"}</span>
         </span>
         <span className="blade__name">{p.nome}</span>
+        <Status s={p.status} />
         <Nivel n={p.nivel} />
       </span>
     </Tag>
@@ -112,6 +155,7 @@ const SetaOrdem = () => (
 
 const COLUNAS = [
   { id: "atencao", rotulo: "Atenção", cmp: porAtencao },
+  { id: "status", rotulo: "Situação", cmp: (a, b) => ordemStatus(a) - ordemStatus(b) || a.nome.localeCompare(b.nome) },
   { id: "nome", rotulo: "Projeto", cmp: (a, b) => a.nome.localeCompare(b.nome) },
   { id: "total", rotulo: "Valores soltos", cmp: (a, b) => (b.total ?? -1) - (a.total ?? -1), num: true },
   { id: "checklist", rotulo: "Checklist", cmp: (a, b) => b.feitos - a.feitos, num: true },
@@ -150,24 +194,27 @@ function Projetos() {
           <thead>
             <tr>
               {COLUNAS.map((c) => (
-                <th key={c.id} scope="col" className={c.num ? "num" : undefined} aria-sort={ordem === c.id ? (c.id === "nome" || c.id === "fase" ? "ascending" : "descending") : undefined}>
+                <th key={c.id} scope="col" className={c.num ? "num" : undefined} aria-sort={ordem === c.id ? (["nome", "fase", "status"].includes(c.id) ? "ascending" : "descending") : undefined}>
                   <button type="button" className="sort" onClick={() => setOrdem(c.id)}>{c.rotulo}<SetaOrdem /></button>
                 </th>
               ))}
               <th scope="col">Conceito</th>
               <th scope="col">Tema</th>
+              <th scope="col">Site</th>
             </tr>
           </thead>
           <tbody>
             {linhas.map((p) => (
               <tr key={p.id} data-active={ativo === p.id || undefined} {...hover(p.id)}>
                 <td><Nivel n={p.nivel} /></td>
+                <td><Status s={p.status} /></td>
                 <th scope="row"><a href={`#/projeto/${p.id}`}>{p.nome}</a></th>
                 <td className="num"><Mix a={p.auditoria} /></td>
                 <td className="num">{p.feitos}/{TOTAL}</td>
                 <td>{p.fase ?? <Vazio motivo="Fase não informada" />}</td>
                 <td>{p.conceito ?? <Vazio motivo={p.designMd ? "Conceito a definir" : "Conceito a definir · sem DESIGN.md"} />}</td>
                 <td><Strip tema={p.tema} /></td>
+                <td><LinkSite url={p.url} /></td>
               </tr>
             ))}
           </tbody>
@@ -175,6 +222,7 @@ function Projetos() {
         <p className="legend">
           <span>Crítico: {LIMITE_CRITICO}+ valores soltos.</span>
           <span>Atenção: {LIMITE_ATENCAO}+, ou sem DESIGN.md, ou sem tema.</span>
+          <span>Ordem: em construção, testes, entregues.</span>
           <span><i className="k1" />hex</span><span><i className="k2" />rgb/hsl</span><span><i className="k3" />px</span><span><i className="k4" />fonte</span>
         </p>
       </div>
@@ -248,10 +296,12 @@ function Projeto({ id }) {
         <div className="detail__meta">
           <h1>{p.nome}</h1>
           <p className="dash__muted">
-            <a href={`https://github.com/${p.repo}`}>{p.repo}</a> · {p.designMd ? "tem DESIGN.md" : "sem DESIGN.md"} · fase {p.fase ?? "não informada"} · checklist {p.feitos}/{TOTAL}
+            <Status s={p.status} /> · <a href={`https://github.com/${p.repo}`}>{p.repo}</a> · {p.designMd ? "tem DESIGN.md" : "sem DESIGN.md"} · fase {p.fase ?? "não informada"} · checklist {p.feitos}/{TOTAL}
           </p>
         </div>
       </header>
+
+      <Previa p={p} />
 
       <div className="dash__grid">
         <section className="panel">
