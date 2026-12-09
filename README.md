@@ -4,7 +4,7 @@ Base técnica para os sites do estúdio: **contrato de tokens + peças acessíve
 
 O kit padroniza a estrutura, nunca a aparência. Cada site continua com conceito e composição próprios (veja `AUDITORIA.md`).
 
-**Como se encaixa:** o `web-engineering-system` conduz o projeto em fases, a `impeccable` cuida da direção e do acabamento, e o `site-kit` é a camada técnica que o WES chama nas fases 2 (tema), 4 (peças e tokens) e 6 (linter). Trecho para colar no WES: `docs/integracao-wes.md`.
+**Como se encaixa:** o `web-engineering-system` conduz o projeto em fases, a `impeccable` cuida da direção e do acabamento, e o `site-kit` é a camada técnica que o WES chama nas fases 2 (tema), 4 (peças e tokens) e 6 (linter). Trecho para colar no WES: `docs/integracao-wes.md`. Quem faz o quê: `docs/mapa-de-skills.md`.
 
 ## Como funciona
 

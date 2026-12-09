@@ -15,3 +15,9 @@ node ~/site-kit/scripts/lint-tokens.mjs <pasta-src> --theme <tema.css>
 ```
 
 Sai com código 1 se houver cor, px ou fonte solta, ou contraste AA reprovado.
+
+## Contexto do projeto
+
+Na seção **Início**, troque o item 2 por:
+
+> 2. Projeto em andamento: leia **só** o `CONTEXTO.md` da raiz (modelo em `~/site-kit/docs/mapa-de-skills.md`), resuma em até 10 linhas e confirme a fase. Abra outros arquivos só quando a fase pedir. No fim de cada gate, atualize o `CONTEXTO.md` (máx. 60 linhas, substituindo o que mudou).
