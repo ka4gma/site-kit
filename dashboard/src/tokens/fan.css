@@ -1,0 +1,40 @@
+/* Paleta própria do dashboard ("Leque de Tintas"). Só o chrome usa estes valores;
+   o espécime de cada cliente continua no tema dele. Pasta tokens/ é ignorada pelo linter. */
+.dash {
+  --fan-ground: #eef0f2;
+  --fan-card: #ffffff;
+  --fan-ink: #15171a;
+  --fan-ink-muted: #545a62;
+  --fan-line: #d5d9de;
+  --fan-line-strong: #a9b0b8;
+  --fan-hover: #e3e7eb;
+  --fan-focus: #1f5fd1;
+
+  --fan-crit: #b3261e;
+  --fan-crit-tint: #fbe4e1;
+  --fan-warn: #7a4f00;
+  --fan-warn-swatch: #e0a526;
+  --fan-warn-tint: #fbefd6;
+  --fan-ok: #24633d;
+  --fan-ok-tint: #dff0e5;
+  --fan-none: #6b7179;
+  --fan-none-tint: #e6e9ec;
+
+  --fan-font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --fan-font-code: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+
+  --fan-blade-w: 9.5rem;
+  --fan-blade-h: 14rem;
+  --fan-band-h: 4.5rem;
+  --fan-overlap: -1.25rem;
+  --fan-lift-crit: -1.25rem;
+  --fan-lift-warn: -0.5rem;
+  --fan-lift-hover: -2rem;
+  --fan-radius: 0.375rem;
+  --fan-shadow: 0 1px 2px rgb(21 23 26 / 0.12), 0 6px 16px rgb(21 23 26 / 0.08);
+  --fan-shadow-lift: 0 2px 4px rgb(21 23 26 / 0.14), 0 16px 32px rgb(21 23 26 / 0.16);
+  --fan-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --fan-dur: 260ms;
+  --fan-hair: 1px;
+  --fan-ring: 2px;
+}

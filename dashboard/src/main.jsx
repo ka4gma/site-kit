@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../../tokens/tokens.css";
+import "./tokens/fan.css";
 import "./dashboard.css";
 import data from "../../data/projetos.json";
 import checklistMd from "../../CHECKLIST.md?raw";
@@ -21,7 +22,31 @@ const TOTAL = CHECKLIST.reduce((n, g) => n + g.itens.length, 0);
 
 const PAIRS = ["--color-bg", "--color-bg-subtle", "--color-primary", "--color-text", "--color-text-muted"];
 const SEMANTIC = ["--color-bg", "--color-bg-subtle", "--color-surface", "--color-border-strong", "--color-text", "--color-text-muted", "--color-primary", "--color-primary-hover", "--color-text-on-primary"];
-const MAX_AUDIT = Math.max(...data.projetos.map((p) => (p.auditoria ? p.auditoria.hex + p.auditoria.rgb + p.auditoria.px + p.auditoria.fonte : 0)));
+
+// Nível de atenção. Limites são regra do dashboard, mostrados na legenda.
+const LIMITE_CRITICO = 200;
+const LIMITE_ATENCAO = 100;
+const NIVEIS = {
+  critico: { rotulo: "Crítico", ordem: 0 },
+  atencao: { rotulo: "Atenção", ordem: 1 },
+  ok: { rotulo: "Em dia", ordem: 2 },
+  "sem-medida": { rotulo: "Não medido", ordem: 3 },
+};
+const soltos = (a) => (a ? a.hex + a.rgb + a.px + a.fonte : null);
+function nivel(p) {
+  const t = soltos(p.auditoria);
+  if (t === null) return "sem-medida";
+  if (t >= LIMITE_CRITICO) return "critico";
+  if (t >= LIMITE_ATENCAO || !p.designMd || !p.tema) return "atencao";
+  return "ok";
+}
+const PROJETOS = data.projetos.map((p) => ({
+  ...p,
+  total: soltos(p.auditoria),
+  nivel: nivel(p),
+  feitos: Object.values(p.checklist || {}).filter(Boolean).length,
+}));
+const porAtencao = (a, b) => NIVEIS[a.nivel].ordem - NIVEIS[b.nivel].ordem || (b.total ?? -1) - (a.total ?? -1) || a.nome.localeCompare(b.nome);
 
 function useRoute() {
   const [hash, setHash] = useState(location.hash);
@@ -30,8 +55,14 @@ function useRoute() {
   return { view, id };
 }
 
+const Vazio = ({ motivo }) => <span className="dash__empty" title={motivo}>—<span className="sr-only">{motivo}</span></span>;
+
+function Nivel({ n }) {
+  return <span className="lvl" data-lvl={n}>{NIVEIS[n].rotulo}</span>;
+}
+
 function Strip({ tema }) {
-  if (!tema) return <span className="dash__muted">sem tema</span>;
+  if (!tema) return <Vazio motivo="Sem tema no kit" />;
   return (
     <span className="strip" data-theme={tema} aria-hidden="true">
       {PAIRS.map((v) => <span key={v} style={{ background: `var(${v})` }} />)}
@@ -39,45 +70,114 @@ function Strip({ tema }) {
   );
 }
 
-function Audit({ a }) {
-  if (!a) return <span className="dash__muted">não medido</span>;
-  const total = a.hex + a.rgb + a.px + a.fonte;
+function Lamina({ p, estatica, style, onFocus, onBlur, onMouseEnter, onMouseLeave }) {
+  const Tag = estatica ? "div" : "a";
   return (
-    <span className="audit" title={`${a.hex} hex · ${a.rgb} rgb/hsl · ${a.px} px · ${a.fonte} fonte (medido em ${a.data})`}>
-      <span className="audit__bar"><span style={{ inlineSize: `${(total / MAX_AUDIT) * 100}%` }} /></span>
-      <span className="audit__n">{total}</span>
+    <Tag className="blade" data-lvl={p.nivel} href={estatica ? undefined : `#/projeto/${p.id}`} style={style}
+      onFocus={onFocus} onBlur={onBlur} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
+      {p.tema ? (
+        <span className="blade__band" data-theme={p.tema} aria-hidden="true">
+          {PAIRS.map((v) => <span key={v} style={{ background: `var(${v})` }} />)}
+        </span>
+      ) : (
+        <span className="blade__band blade__band--none"><span>sem tema</span></span>
+      )}
+      <span className="blade__body">
+        <span>
+          <span className="blade__code">{p.total ?? "—"}</span>
+          <span className="blade__code-label"> {p.total === null ? "não medido" : "valores soltos"}</span>
+        </span>
+        <span className="blade__name">{p.nome}</span>
+        <Nivel n={p.nivel} />
+      </span>
+    </Tag>
+  );
+}
+
+function Mix({ a }) {
+  if (!a) return <Vazio motivo="Linter ainda não rodou neste projeto" />;
+  const total = soltos(a);
+  const partes = [a.hex, a.rgb, a.px, a.fonte];
+  return (
+    <span className="mix" title={`${a.hex} hex · ${a.rgb} rgb/hsl · ${a.px} px · ${a.fonte} fonte (medido em ${a.data})`}>
+      <span className="mix__n">{total}</span>
+      <span className="mix__bar" aria-hidden="true">{partes.map((n, i) => <span key={i} style={{ inlineSize: total ? `${(n / total) * 100}%` : 0 }} />)}</span>
     </span>
   );
 }
 
+const SetaOrdem = () => (
+  <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 1.5l3 3M3 7.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+
+const COLUNAS = [
+  { id: "atencao", rotulo: "Atenção", cmp: porAtencao },
+  { id: "nome", rotulo: "Projeto", cmp: (a, b) => a.nome.localeCompare(b.nome) },
+  { id: "total", rotulo: "Valores soltos", cmp: (a, b) => (b.total ?? -1) - (a.total ?? -1), num: true },
+  { id: "checklist", rotulo: "Checklist", cmp: (a, b) => b.feitos - a.feitos, num: true },
+  { id: "fase", rotulo: "Fase", cmp: (a, b) => (a.fase ?? 99) - (b.fase ?? 99) },
+];
+
 function Projetos() {
-  const ordenados = [...data.projetos].sort((a, b) => (a.nome > b.nome ? 1 : -1));
+  const [ordem, setOrdem] = useState("atencao");
+  const [ativo, setAtivo] = useState(null);
+  const leque = useMemo(() => [...PROJETOS].sort(porAtencao), []);
+  const linhas = useMemo(() => [...PROJETOS].sort(COLUNAS.find((c) => c.id === ordem).cmp), [ordem]);
+  const contagem = Object.keys(NIVEIS).map((n) => [n, PROJETOS.filter((p) => p.nivel === n).length]).filter(([, c]) => c);
+  const mid = (leque.length - 1) / 2;
+  const hover = (id) => ({ onMouseEnter: () => setAtivo(id), onMouseLeave: () => setAtivo(null), onFocus: () => setAtivo(id), onBlur: () => setAtivo(null) });
+
   return (
     <>
       <header className="dash__intro">
         <h1>Projetos</h1>
-        <p className="dash__muted">{data.projetos.length} projetos · {THEMES.length} temas de cliente · checklist com {TOTAL} itens</p>
+        <ul className="tally" aria-label="Projetos por nível de atenção">
+          {contagem.map(([n, c]) => <li key={n}><Nivel n={n} /> <span>{c}</span></li>)}
+        </ul>
       </header>
-      <table className="dash__table">
-        <thead>
-          <tr><th scope="col">Projeto</th><th scope="col">Conceito</th><th scope="col">Tema</th><th scope="col">Fase</th><th scope="col">Checklist</th><th scope="col">Valores soltos</th></tr>
-        </thead>
-        <tbody>
-          {ordenados.map((p) => {
-            const feitos = Object.values(p.checklist || {}).filter(Boolean).length;
-            return (
-              <tr key={p.id}>
+
+      <ol className="fan" aria-label="Leque de projetos, do que pede mais atenção ao que pede menos">
+        {leque.map((p, i) => (
+          <li key={p.id} className="fan__item" data-active={ativo === p.id || undefined}>
+            <Lamina p={p} style={{ "--i": i, "--mid": mid }} {...hover(p.id)} />
+          </li>
+        ))}
+      </ol>
+
+      <div className="triage">
+        <table>
+          <caption>Triagem · {PROJETOS.length} projetos, {THEMES.length} temas, checklist com {TOTAL} itens</caption>
+          <thead>
+            <tr>
+              {COLUNAS.map((c) => (
+                <th key={c.id} scope="col" className={c.num ? "num" : undefined} aria-sort={ordem === c.id ? (c.id === "nome" || c.id === "fase" ? "ascending" : "descending") : undefined}>
+                  <button type="button" className="sort" onClick={() => setOrdem(c.id)}>{c.rotulo}<SetaOrdem /></button>
+                </th>
+              ))}
+              <th scope="col">Conceito</th>
+              <th scope="col">Tema</th>
+            </tr>
+          </thead>
+          <tbody>
+            {linhas.map((p) => (
+              <tr key={p.id} data-active={ativo === p.id || undefined} {...hover(p.id)}>
+                <td><Nivel n={p.nivel} /></td>
                 <th scope="row"><a href={`#/projeto/${p.id}`}>{p.nome}</a></th>
-                <td>{p.conceito ?? <span className="dash__muted">a definir{p.designMd ? "" : " · sem DESIGN.md"}</span>}</td>
+                <td className="num"><Mix a={p.auditoria} /></td>
+                <td className="num">{p.feitos}/{TOTAL}</td>
+                <td>{p.fase ?? <Vazio motivo="Fase não informada" />}</td>
+                <td>{p.conceito ?? <Vazio motivo={p.designMd ? "Conceito a definir" : "Conceito a definir · sem DESIGN.md"} />}</td>
                 <td><Strip tema={p.tema} /></td>
-                <td>{p.fase ?? <span className="dash__muted">não informada</span>}</td>
-                <td className="num">{feitos}/{TOTAL}</td>
-                <td><Audit a={p.auditoria} /></td>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
+            ))}
+          </tbody>
+        </table>
+        <p className="legend">
+          <span>Crítico: {LIMITE_CRITICO}+ valores soltos.</span>
+          <span>Atenção: {LIMITE_ATENCAO}+, ou sem DESIGN.md, ou sem tema.</span>
+          <span><i className="k1" />hex</span><span><i className="k2" />rgb/hsl</span><span><i className="k3" />px</span><span><i className="k4" />fonte</span>
+        </p>
+      </div>
     </>
   );
 }
@@ -127,35 +227,49 @@ function Especime({ tema }) {
   );
 }
 
+const IconeCheck = ({ estado }) => (
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    {estado === "ok" ? <><circle cx="8" cy="8" r="7" fill="currentColor" /><path d="m5 8.2 2 2 4-4.2" fill="none" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></>
+      : estado === "falha" ? <><circle cx="8" cy="8" r="7" fill="currentColor" /><path d="m5.5 5.5 5 5m0-5-5 5" stroke="white" strokeWidth="1.6" strokeLinecap="round" /></>
+      : <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" strokeWidth="1.5" />}
+  </svg>
+);
+const ROTULO_ESTADO = { ok: "feito", falha: "reprovado", aberto: "em aberto" };
+
 function Projeto({ id }) {
-  const p = data.projetos.find((x) => x.id === id);
-  if (!p) return <p>Projeto não encontrado. <a href="#/projetos">Voltar</a></p>;
+  const p = PROJETOS.find((x) => x.id === id);
+  if (!p) return <p className="back">Projeto não encontrado. <a href="#/projetos">Voltar aos projetos</a></p>;
   const a = p.auditoria;
   return (
     <>
-      <p><a href="#/projetos">← Projetos</a></p>
-      <header className="dash__intro">
-        <h1>{p.nome}</h1>
-        <p className="dash__muted">
-          <a href={`https://github.com/${p.repo}`}>{p.repo}</a> · {p.designMd ? "tem DESIGN.md" : "sem DESIGN.md"} · fase {p.fase ?? "não informada"}
-        </p>
+      <a className="back" href="#/projetos">← Projetos</a>
+      <header className="detail__head">
+        <Lamina p={p} estatica />
+        <div className="detail__meta">
+          <h1>{p.nome}</h1>
+          <p className="dash__muted">
+            <a href={`https://github.com/${p.repo}`}>{p.repo}</a> · {p.designMd ? "tem DESIGN.md" : "sem DESIGN.md"} · fase {p.fase ?? "não informada"} · checklist {p.feitos}/{TOTAL}
+          </p>
+        </div>
       </header>
 
       <div className="dash__grid">
-        <section className="dash__panel">
+        <section className="panel">
           <h2>Valores soltos</h2>
           {a ? (
-            <dl className="dash__stats">
-              <div><dt>Cores hex</dt><dd>{a.hex}</dd></div>
-              <div><dt>rgb/hsl</dt><dd>{a.rgb}</dd></div>
-              <div><dt>px</dt><dd>{a.px}</dd></div>
-              <div><dt>Fontes</dt><dd>{a.fonte}</dd></div>
-            </dl>
-          ) : <p className="dash__muted">Não medido. Rode o linter no código-fonte.</p>}
-          {a && <p className="dash__muted">Medido em {a.data}.</p>}
+            <>
+              <dl className="stats">
+                <div><dt>Cores hex</dt><dd>{a.hex}</dd></div>
+                <div><dt>rgb/hsl</dt><dd>{a.rgb}</dd></div>
+                <div><dt>px</dt><dd>{a.px}</dd></div>
+                <div><dt>Fontes</dt><dd>{a.fonte}</dd></div>
+              </dl>
+              <p className="dash__muted">Medido em {a.data}.</p>
+            </>
+          ) : <p className="dash__muted">Não medido. Rode o linter no código-fonte com <code>--json</code>.</p>}
         </section>
 
-        <section className="dash__panel">
+        <section className="panel">
           <h2>Checklist de entrega</h2>
           {CHECKLIST.map((g) => (
             <div key={g.grupo} className="check">
@@ -163,7 +277,8 @@ function Projeto({ id }) {
               <ul>
                 {g.itens.map((it) => {
                   const v = p.checklist?.[it];
-                  return <li key={it} data-state={v === true ? "ok" : v === false ? "falha" : "aberto"}>{it}</li>;
+                  const estado = v === true ? "ok" : v === false ? "falha" : "aberto";
+                  return <li key={it} data-state={estado}><IconeCheck estado={estado} /><span>{it}<span className="sr-only"> ({ROTULO_ESTADO[estado]})</span></span></li>;
                 })}
               </ul>
             </div>
@@ -182,8 +297,10 @@ function Temas({ id }) {
   return (
     <>
       <header className="dash__intro"><h1>Temas</h1></header>
-      <nav className="dash__tabs" aria-label="Temas">
-        {THEMES.map((t) => <a key={t} href={`#/temas/${t}`} aria-current={t === atual ? "page" : undefined}>{t}</a>)}
+      <nav className="tabs" aria-label="Temas">
+        {THEMES.map((t) => (
+          <a key={t} href={`#/temas/${t}`} aria-current={t === atual ? "page" : undefined}><Strip tema={t} />{t}</a>
+        ))}
       </nav>
       <Especime tema={atual} />
     </>
@@ -195,11 +312,18 @@ function App() {
   return (
     <div className="dash">
       <nav className="dash__nav" aria-label="Seções">
-        <span className="dash__brand">Site Kit</span>
-        <a href="#/projetos" aria-current={view !== "temas" ? "page" : undefined}>Projetos</a>
-        <a href="#/temas" aria-current={view === "temas" ? "page" : undefined}>Temas</a>
+        <div className="dash__nav-in">
+          <span className="dash__brand">
+            <span className="dash__brand-mark" aria-hidden="true">
+              <span style={{ background: "var(--fan-crit)" }} /><span style={{ background: "var(--fan-warn-swatch)" }} /><span style={{ background: "var(--fan-ok)" }} />
+            </span>
+            Site Kit
+          </span>
+          <a href="#/projetos" aria-current={view !== "temas" ? "page" : undefined}>Projetos</a>
+          <a href="#/temas" aria-current={view === "temas" ? "page" : undefined}>Temas</a>
+        </div>
       </nav>
-      <main>
+      <main className="dash__wrap">
         {view === "projeto" ? <Projeto id={id} /> : view === "temas" ? <Temas id={id} /> : <Projetos />}
       </main>
     </div>
