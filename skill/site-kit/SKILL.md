@@ -1,62 +1,55 @@
 ---
 name: site-kit
-description: Constrói sites em React com direção de arte própria por cliente, sobre a base técnica do Site Kit (contrato de tokens em 3 camadas, peças acessíveis, linter de valores soltos e contraste). Use sempre que o pedido for criar, refazer ou ajustar um site ou landing page de cliente, adaptar referências, montar o DESIGN.md de um projeto ou auditar tokens de um site existente, mesmo que o pedido não cite o kit.
+description: >-
+  Camada técnica de tokens dos sites do estúdio: contrato semântico em 3 camadas,
+  temas por cliente com primitivos nomeados pela metáfora, peças acessíveis
+  (botão, formulário, FAQ, header) e linter de valores soltos e contraste.
+  Carregada pelo web-engineering-system nas fases 2, 4 e 6. Use diretamente só
+  para: criar ou ajustar o tema de um cliente, mapear tokens de um site
+  existente para o contrato, ou rodar o linter de tokens. Não conduz projeto
+  nem faz direção de arte (isso é do web-engineering-system e da impeccable).
 ---
 
-# Site Kit
+# Site Kit (camada técnica)
 
-O kit padroniza a **estrutura**, nunca a **aparência**. Cada site tem um conceito próprio (ex.: "Renda de Bilro" na CR Psicologia, "Editorial de Precisão" no nutri-juliano). O que se repete entre projetos é o contrato de tokens, a acessibilidade e a verificação, não o layout.
+`<kit>` = raiz do repositório site-kit (dois níveis acima desta pasta; instalado em `~/site-kit`).
 
-## Proibido: construção genérica de IA
+O kit padroniza **estrutura**, nunca **aparência**. Conceito, composição e gesto de assinatura vêm da fase de direção (WES fase 2 + impeccable). Layout nunca vira peça do kit.
 
-Se a página poderia ser de qualquer cliente trocando o logo, ela está errada. Não entregue:
+## Fase 2 · Direção → tema
 
-- Hero "faixa em caixa alta + título + parágrafo + 2 botões + imagem à direita".
-- Três (ou quatro) cards iguais com ícone, título e texto.
-- Caixa colorida centralizada com "Pronto para começar?" e um botão.
-- Gradiente roxo-azul, glassmorphism, emoji como ícone, sombras suaves em tudo.
-- Depoimentos, números, selos ou logos de clientes inventados.
-- Textos-coringa ("Transforme sua vida", "Soluções inovadoras", "Cuidado que começa pela escuta").
-- Toda seção com o mesmo ritmo: título centralizado + grid.
+Depois que o conceito e o DESIGN.md forem aprovados, crie `themes/<cliente>.css` no projeto (modelo: `<kit>/themes/`):
 
-Antes de entregar, responda por escrito: **o que nesta página só existe por causa deste cliente?** Se a resposta for "a paleta", refaça a composição.
-
-## Fluxo
-
-### 1. Referências
-Use a skill `niche-reference-hunt` (consulta o vault/`referencias/` antes de buscar, analisa com [F]/[H]/[R], garante um contraponto). Não pule para código.
-
-### 2. Direção de arte (aprovação do usuário antes de codar)
-Escreva o `DESIGN.md` do projeto no formato já usado nos repositórios (frontmatter com `name`, `description` = conceito em uma frase, `colors`, `typography`, `rounded`, `spacing`; corpo com a metáfora e como ela vira forma). Defina:
-- **Conceito/metáfora** e de onde ele vem (o cliente, o ofício, o lugar), não da referência.
-- **Um gesto de assinatura** que só esse site tem (o sol da Lumina, os furos de renda da CR, a régua de cota do nutri).
-- **Composição por seção**, cada uma com motivo; ritmos diferentes entre seções.
-- Tipografia com papel claro (display, texto, eventual terceira voz como script ou mono).
-Pare e peça aprovação.
-
-### 3. Tema
-Crie `themes/<cliente>.css` com seletor `[data-theme="<cliente>"]`:
-1. Primitivos `--prim-*` **com o nome da metáfora** (`--prim-pano`, `--prim-latao`), valores do DESIGN.md.
-2. Mapeamento para o contrato semântico do kit (`--color-bg`, `--color-text`, `--color-primary`, `--color-text-on-primary`, `--font-display`, `--font-body`, `--text-3xl`, `--radius-control` etc.). Tema escuro inverte aqui.
-Rode o linter com `--theme` até o contraste passar.
-
-### 4. Construir
-- Seções do site são **próprias do projeto**, escritas para o conceito, em CSS que usa só tokens (semânticos e de componente; primitivos só dentro do tema).
-- Use do kit apenas as peças de comportamento: `Container`, `Section`, `Button`, `Header` (skip link, nav), `ContactForm` (label, erro ligado ao campo), `FAQ` (`<details>` nativo), `Footer`. Restyle à vontade via tokens.
-- Conteúdo: nada inventado. Texto sem fonte vira `TODO:` com a origem esperada (`figma`, `usuário`, `proposta`).
-- Movimento só em `transform`/`opacity`/`clip-path`, com `prefers-reduced-motion`.
-
-### 5. Verificar
-```bash
-node scripts/lint-tokens.mjs <pasta-do-site> --theme themes/<cliente>.css
+```css
+[data-theme="<cliente>"] {
+  /* 1. primitivos com o nome da metáfora, valores do DESIGN.md */
+  --prim-pano: #6B4A38;
+  /* 2. mapeamento para o contrato semântico */
+  --color-bg: ...; --color-text: ...; --color-primary: ...; --color-text-on-primary: ...;
+  --font-display: ...; --font-body: ...; --text-3xl: ...; --radius-control: ...;
+}
 ```
-Depois `CHECKLIST.md`, incluindo o teste de genericidade. Veja o site rodando (desktop e 375px) antes de dizer que está pronto.
 
-### 6. Entregar
-Resumo curto: conceito, gesto de assinatura, tokens novos, resultado do linter, TODOs de conteúdo, e o que pode virar regra ou peça do kit.
+Contrato completo: `<kit>/tokens/tokens.css` (seção 2). Tema escuro inverte só os semânticos. Importe `tokens.css` antes do tema e ponha `data-theme` no `<body>`.
+
+## Fase 4 · Implementação
+
+- Seções próprias do projeto, em CSS que usa só semânticos e tokens de componente. Primitivos só dentro do tema.
+- Peças do kit para comportamento (`<kit>/components/index.jsx`): `Container`, `Section`, `Button` (estados), `Header` (skip link), `ContactForm` (label e erro ligados ao campo), `FAQ` (`<details>`), `Footer`. Reestilize via tokens, sem forkar a lógica.
+- Token novo que se repete entre projetos: proponha incluir no contrato do kit.
+
+## Fase 6 · QA
+
+```bash
+node <kit>/scripts/lint-tokens.mjs <pasta-src> --theme <caminho/do/tema.css>
+```
+
+Valores soltos (hex, rgb/hsl, px, font-family) fora do tema e contraste AA dos pares principais. Junte o resultado ao relatório do `qa-capture`. Item B: zero cor solta e contraste passando. px soltos acima de 10 são item A, com justificativa quando ficarem (ex.: valor ótico de um desenho).
 
 ## Auditar um site existente
-Rode o linter na pasta do site, liste contagens por tipo (hex, px, fonte) e proponha o mapeamento dos tokens atuais para o contrato semântico, sem mudar o visual.
 
-## Aprender com cada projeto
-Correção repetida em dois projetos vira regra desta skill, token do contrato ou peça do kit. Layout nunca vira peça do kit.
+Rode o linter, conte por tipo e proponha o mapeamento dos tokens atuais para o contrato, sem mudar o visual. Referência de como ficou nos projetos atuais: `<kit>/AUDITORIA.md`.
+
+## Específico do estúdio (soma ao craft-floor da impeccable)
+
+Padrões que já apareceram e não entram: hero "faixa + título + parágrafo + 2 botões + imagem à direita"; três cards iguais; caixa de CTA centralizada; textos-coringa; depoimento, número ou selo inventado. Teste antes da entrega: "o que nesta página só existe por causa deste cliente?" (não vale "a paleta").
