@@ -11,6 +11,10 @@ const KIT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const themeIdx = args.indexOf("--theme");
 const theme = themeIdx >= 0 ? args[themeIdx + 1] : null;
+const asJson = args.includes("--json");
+const counts = { hex: 0, rgb: 0, px: 0, fonte: 0 };
+const ruleKey = { "cor hex solta": "hex", "cor rgb/hsl solta": "rgb", "px solto": "px", "font-family solta": "fonte" };
+const log = (...a) => { if (!asJson) console.log(...a); };
 const root = args.find((a, i) => !a.startsWith("--") && (themeIdx < 0 || i !== themeIdx + 1)) || process.cwd();
 
 const SKIP_DIRS = new Set(["node_modules", "dist", "build", ".git", ".next", "tokens", "themes"]);
@@ -44,7 +48,8 @@ for (const file of walk(root)) {
         if (r.allow?.(m[0])) continue;
         // dentro de var(--x, fallback) ou em definição de custom property ainda conta
         issues++;
-        console.log(`✗ ${relative(process.cwd(), file)}:${i + 1}  ${r.name}: ${m[0].trim()}`);
+        counts[ruleKey[r.name]]++;
+        log(`✗ ${relative(process.cwd(), file)}:${i + 1}  ${r.name}: ${m[0].trim()}`);
       }
     }
   });
@@ -80,15 +85,16 @@ const pairs = [
   ["--color-primary", "--color-surface", 4.5],
   ["--color-danger", "--color-bg", 4.5],
 ];
-console.log(`\nContraste (WCAG AA)${theme ? ` com tema ${theme}` : ""}:`);
+log(`\nContraste (WCAG AA)${theme ? ` com tema ${theme}` : ""}:`);
 for (const [fg, bg, min] of pairs) {
   const a = resolve(vars[fg] ?? ""), b = resolve(vars[bg] ?? "");
   if (!/^#[0-9a-f]{3,6}$/i.test(a) || !/^#[0-9a-f]{3,6}$/i.test(b)) continue;
   const r = ratio(a, b);
   const ok = r >= min;
   if (!ok) issues++;
-  console.log(`${ok ? "✓" : "✗"} ${fg} sobre ${bg}: ${r.toFixed(2)} (mín ${min})`);
+  log(`${ok ? "✓" : "✗"} ${fg} sobre ${bg}: ${r.toFixed(2)} (mín ${min})`);
 }
 
-console.log(issues ? `\n${issues} problema(s).` : "\nTudo certo: nenhum valor solto e contraste ok.");
+if (asJson) console.log(JSON.stringify({ data: new Date().toISOString().slice(0, 10), ...counts }));
+else console.log(issues ? `\n${issues} problema(s).` : "\nTudo certo: nenhum valor solto e contraste ok.");
 process.exit(issues ? 1 : 0);

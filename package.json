@@ -4,9 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite playground",
-    "build": "vite build playground",
-    "lint:tokens": "node scripts/lint-tokens.mjs playground/src && node scripts/lint-tokens.mjs components"
+    "dev": "vite dashboard",
+    "build": "vite build dashboard",
+    "lint:tokens": "node scripts/lint-tokens.mjs dashboard/src && node scripts/lint-tokens.mjs components"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.7.0",

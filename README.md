@@ -27,13 +27,14 @@ seções próprias do projeto (só tokens) + peças do kit ◀──────
 | `skill/site-kit/SKILL.md` | Fluxo do Claude e lista de padrões genéricos proibidos |
 | `CHECKLIST.md` | Critério de entrega |
 | `AUDITORIA.md` | Diagnóstico dos projetos atuais |
-| `playground/` | Mostruário: tokens e peças de cada tema, lidos ao vivo (base do dashboard) |
+| `dashboard/` | Dashboard: projetos (fase, checklist, valores soltos) e temas lidos ao vivo |
+| `data/projetos.json` | Dados do dashboard. O WES atualiza fase e checklist; o linter com `--json` gera a auditoria |
 
 ## Começar
 
 ```bash
 npm install
-npm run dev                     # mostruário dos temas
+npm run dev                     # dashboard
 node scripts/lint-tokens.mjs caminho/do/site --theme themes/cliente.css
 ```
 
