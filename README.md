@@ -35,12 +35,19 @@ npm run dev                     # mostruário dos temas
 node scripts/lint-tokens.mjs caminho/do/site --theme themes/cliente.css
 ```
 
-## Instalar as skills no Claude Code
+## Instalar (um comando)
 
-```bash
-mkdir -p ~/.claude/skills
-ln -s "$PWD/skill/site-kit" ~/.claude/skills/site-kit
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/ka4gma/site-kit/main/install.ps1 | iex
 ```
+
+**macOS/Linux:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/ka4gma/site-kit/main/install.sh | bash
+```
+
+O instalador clona o kit em `~/site-kit`, instala as skills `site-kit` e `niche-reference-hunt` em `~/.claude/skills/` e roda `npm install`. Rodar de novo atualiza.
 
 A etapa de referências usa a sua skill **niche-reference-hunt** (repositório `ka4gma/niche-reference-hunt`).
 
