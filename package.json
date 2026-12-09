@@ -1,0 +1,19 @@
+{
+  "name": "site-kit",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite playground",
+    "build": "vite build playground",
+    "lint:tokens": "node scripts/lint-tokens.mjs playground/src && node scripts/lint-tokens.mjs components"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

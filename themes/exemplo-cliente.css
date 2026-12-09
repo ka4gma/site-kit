@@ -1,0 +1,11 @@
+/* Tema de cliente: sobrescreve SÓ primitivos (camada 1).
+   Carregue depois de tokens.css. Gerado pela skill a partir da referência. */
+:root {
+  --prim-brand-100: #e3f5ef;
+  --prim-brand-500: #0b7558;
+  --prim-brand-600: #095e47;
+  --prim-brand-700: #074a38;
+  --prim-accent-500: #e8590c;
+  --prim-font-display: "Fraunces", Georgia, serif;
+  --prim-radius-button: 999px;
+}
