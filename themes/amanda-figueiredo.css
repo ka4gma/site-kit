@@ -1,0 +1,41 @@
+/* Tema: Amanda Figueiredo (fonte: repo amanda-figueiredo-previa, styles.css) */
+[data-theme="amanda-figueiredo"] {
+  --prim-porcelana: #f5f0ec;
+  --prim-branco: #fcfaf8;
+  --prim-areia-luz: #ecd9c6;
+  --prim-areia: #d9bea4;
+  --prim-areia-sombra: #b29676;
+  --prim-tinta: #172038;
+  --prim-tinta-suave: #464a5c;
+  --prim-vinho: #431422;
+  --prim-vinho-suave: #5c2434;
+  --prim-rosa-texto: #8a444c;
+  --prim-rosa-claro: #dfb7b3;
+  --prim-font-display: "Bodoni Moda", "Didot", "Bodoni 72", serif;
+  --prim-font-texto: "Schibsted Grotesk", "Segoe UI", sans-serif;
+
+  --color-bg: var(--prim-porcelana);
+  --color-bg-subtle: var(--prim-areia-luz);
+  --color-surface: var(--prim-branco);
+  --color-border: var(--prim-areia-luz);
+  --color-border-strong: var(--prim-areia-sombra);
+  --color-text: var(--prim-tinta);
+  --color-text-muted: var(--prim-tinta-suave);
+  --color-text-subtle: var(--prim-tinta-suave);
+  --color-text-on-primary: var(--prim-branco);
+  --color-primary: var(--prim-vinho);
+  --color-primary-hover: var(--prim-vinho-suave);
+  --color-primary-active: var(--prim-vinho);
+  --color-primary-subtle: var(--prim-rosa-claro);
+  --color-accent: var(--prim-rosa-texto);
+  --color-focus: var(--prim-vinho);
+  --font-display: var(--prim-font-display);
+  --font-body: var(--prim-font-texto);
+  --weight-display: 400;
+  --text-3xl: clamp(2.75rem, 6vw, 5.5rem);
+  --leading-tight: 1.02;
+  --space-section: clamp(5rem, 11vw, 10.5rem);
+  --radius-control: 999px;
+  --radius-card: 0px;
+  --button-radius: 999px;
+}

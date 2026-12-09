@@ -1,0 +1,39 @@
+/* Tema: Lumina Curae (fonte: repo lumina-curae-previa, :root do CSS publicado) */
+[data-theme="lumina-curae"] {
+  --prim-ivory: #f6f2ec;
+  --prim-creme: #f4e9df;
+  --prim-plum: #38213d;
+  --prim-plum-deep: #2a182e;
+  --prim-noite: #2a1233;
+  --prim-lilas: #cfaedb;
+  --prim-sage: #9ba58a;
+  --prim-sand: #c9bba9;
+  --prim-sand-mist: #e8e0d4;
+  --prim-ink: #252421;
+  --prim-ink-soft: #55514a;
+  --prim-font-serif: "Young Serif", Georgia, serif;
+  --prim-font-sans: "Manrope Variable", "Manrope", system-ui, sans-serif;
+
+  --color-bg: var(--prim-ivory);
+  --color-bg-subtle: var(--prim-creme);
+  --color-surface: var(--prim-ivory);
+  --color-border: var(--prim-sand-mist);
+  --color-border-strong: var(--prim-sand);
+  --color-text: var(--prim-ink);
+  --color-text-muted: var(--prim-ink-soft);
+  --color-text-subtle: var(--prim-ink-soft);
+  --color-text-on-primary: var(--prim-ivory);
+  --color-primary: var(--prim-plum);
+  --color-primary-hover: var(--prim-plum-deep);
+  --color-primary-active: var(--prim-noite);
+  --color-primary-subtle: var(--prim-sand-mist);
+  --color-focus: var(--prim-plum);
+  --font-display: var(--prim-font-serif);
+  --font-body: var(--prim-font-sans);
+  --weight-display: 400;
+  --text-3xl: clamp(2.5rem, 5.2vw, 4.75rem);
+  --leading-tight: 1.04;
+  --radius-control: 2px;
+  --radius-card: 24px;
+  --button-radius: 2px;
+}

@@ -1,15 +1,21 @@
 # Checklist de entrega
 
+## Teste de genericidade (primeiro)
+- [ ] O que nesta página só existe por causa deste cliente? (resposta por escrito, e não pode ser "a paleta")
+- [ ] Existe um gesto de assinatura descrito no DESIGN.md e visível no site
+- [ ] Nenhum dos padrões proibidos da skill (hero padrão, 3 cards iguais, caixa de CTA centralizada, textos-coringa)
+- [ ] Seções com ritmos diferentes entre si
+
 Rode primeiro: `node scripts/lint-tokens.mjs <site> --theme themes/<cliente>.css`
 
 ## Tokens
 - [ ] Linter sem erros (nenhum hex, rgb, px ou fonte solta)
-- [ ] Tema do cliente altera só `--prim-*`
+- [ ] Tema do cliente: primitivos com nome da metáfora + mapeamento semântico
 - [ ] Tokens novos estão na camada certa e foram anotados
 
 ## Componentes
-- [ ] Páginas montadas com componentes do kit
-- [ ] Componentes novos seguem o padrão e estão listados como candidatos ao kit
+- [ ] Seções próprias do projeto, só com tokens
+- [ ] Peças do kit (botão, formulário, FAQ, header) reestilizadas via tokens
 - [ ] Botões com hover, active, foco e disabled
 
 ## Acessibilidade
@@ -23,5 +29,6 @@ Rode primeiro: `node scripts/lint-tokens.mjs <site> --theme themes/<cliente>.css
 - [ ] Menu e hero funcionam no celular
 
 ## Conteúdo
+- [ ] Nenhum conteúdo inventado (depoimento, número, selo)
 - [ ] Nenhum `TODO:` sobrando (ou listados para o cliente)
 - [ ] Título da página e meta description

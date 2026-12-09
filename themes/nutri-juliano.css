@@ -1,0 +1,43 @@
+/* Tema: Juliano Barcelos, Nutrição · "Editorial de Precisão" (fonte: repo nutri-juliano, DESIGN.md)
+   Tema escuro: os semânticos invertem, os componentes não mudam. */
+[data-theme="nutri-juliano"] {
+  --prim-ardosia: #0e1413;
+  --prim-ardosia-2: #161e1d;
+  --prim-ardosia-3: #212c2a;
+  --prim-linha-esc: #3a4745;
+  --prim-papel: #ede8dc;
+  --prim-nevoa: #a8b0a8;
+  --prim-latao: #c9a45c;
+  --prim-latao-hover: #d8b673;
+  --prim-cta-muted: #2b2412;
+  --prim-erro: #e8796b;
+  --prim-font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --prim-font-text: "Instrument Sans Variable", "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+
+  --color-bg: var(--prim-ardosia);
+  --color-bg-subtle: var(--prim-ardosia-2);
+  --color-surface: var(--prim-ardosia-3);
+  --color-border: var(--prim-linha-esc);
+  --color-border-strong: var(--prim-nevoa);
+  --color-text: var(--prim-papel);
+  --color-text-muted: var(--prim-nevoa);
+  --color-text-subtle: var(--prim-nevoa);
+  --color-text-on-primary: var(--prim-cta-muted);
+  --color-primary: var(--prim-latao);
+  --color-primary-hover: var(--prim-latao-hover);
+  --color-primary-active: var(--prim-latao);
+  --color-primary-subtle: var(--prim-ardosia-3);
+  --color-danger: var(--prim-erro);
+  --color-focus: var(--prim-latao);
+  --font-display: var(--prim-font-display);
+  --font-body: var(--prim-font-text);
+  --weight-display: 800;
+  --text-3xl: clamp(3rem, 7vw, 6.5rem);
+  --text-2xl: clamp(2.15rem, 4.9vw, 4.7rem);
+  --leading-tight: 0.92;
+  --tracking-display: -0.018em;
+  --radius-control: 2px;
+  --radius-card: 2px;
+  --button-radius: 2px;
+  --shadow-card: none;
+}

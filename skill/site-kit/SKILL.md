@@ -1,55 +1,62 @@
 ---
 name: site-kit
-description: Constrói sites em React a partir do Site Kit (tokens em 3 camadas + componentes âncora), usando referências visuais ou Figma MCP só para extrair paleta, tipografia e clima. Use sempre que o pedido for criar, refazer ou ajustar um site, landing page ou seção de site, adaptar uma referência, ou trocar a identidade visual de um cliente, mesmo que o pedido não cite o kit.
+description: Constrói sites em React com direção de arte própria por cliente, sobre a base técnica do Site Kit (contrato de tokens em 3 camadas, peças acessíveis, linter de valores soltos e contraste). Use sempre que o pedido for criar, refazer ou ajustar um site ou landing page de cliente, adaptar referências, montar o DESIGN.md de um projeto ou auditar tokens de um site existente, mesmo que o pedido não cite o kit.
 ---
 
 # Site Kit
 
-Você monta sites **dentro do padrão do kit**, nunca do zero. O kit fica na raiz deste repositório:
+O kit padroniza a **estrutura**, nunca a **aparência**. Cada site tem um conceito próprio (ex.: "Renda de Bilro" na CR Psicologia, "Editorial de Precisão" no nutri-juliano). O que se repete entre projetos é o contrato de tokens, a acessibilidade e a verificação, não o layout.
 
-- `tokens/tokens.css`: 3 camadas (primitivos `--prim-*`, semânticos `--color-*`/`--space-*`/`--text-*`, componente `--button-*`/`--card-*`).
-- `themes/<cliente>.css`: sobrescreve **só primitivos** para cada cliente.
-- `components/index.jsx` + `kit.css`: Header, Hero, Section, Button, Card, Grid, Split, Testimonial, ContactForm, CTA, Footer.
-- `scripts/lint-tokens.mjs`: linter de valores soltos + contraste.
-- `CHECKLIST.md`: critério de entrega.
+## Proibido: construção genérica de IA
 
-## Regras inegociáveis
+Se a página poderia ser de qualquer cliente trocando o logo, ela está errada. Não entregue:
 
-1. **Nenhum valor solto.** Cor, espaçamento, raio, fonte e sombra vêm de `var(--...)`. Se faltar um token, crie-o em `tokens.css` na camada certa (semântico, se for reutilizável) e diga ao usuário que criou.
-2. **Cliente novo = tema novo.** Crie `themes/<cliente>.css` alterando só `--prim-*`. Não edite semânticos por cliente.
-3. **Monte com os componentes do kit.** Só crie componente novo quando nenhum existente resolver com composição; nesse caso, crie no mesmo padrão (classes em `kit.css`, só tokens) e registre no fim da resposta como "candidato ao kit".
-4. **Componentes usam semânticos e de componente**, nunca `--prim-*` direto.
-5. **Acessibilidade mínima:** HTML semântico, um `h1` por página, `alt` em imagens, labels em campos, foco visível, contraste AA.
+- Hero "faixa em caixa alta + título + parágrafo + 2 botões + imagem à direita".
+- Três (ou quatro) cards iguais com ícone, título e texto.
+- Caixa colorida centralizada com "Pronto para começar?" e um botão.
+- Gradiente roxo-azul, glassmorphism, emoji como ícone, sombras suaves em tudo.
+- Depoimentos, números, selos ou logos de clientes inventados.
+- Textos-coringa ("Transforme sua vida", "Soluções inovadoras", "Cuidado que começa pela escuta").
+- Toda seção com o mesmo ritmo: título centralizado + grid.
+
+Antes de entregar, responda por escrito: **o que nesta página só existe por causa deste cliente?** Se a resposta for "a paleta", refaça a composição.
 
 ## Fluxo
 
-### 1. Entender o pedido
-Cliente, objetivo da página, seções necessárias, conteúdo disponível. Se faltar conteúdo, use placeholder realista e marque com `TODO:`.
+### 1. Referências
+Use a skill `niche-reference-hunt` (consulta o vault/`referencias/` antes de buscar, analisa com [F]/[H]/[R], garante um contraponto). Não pule para código.
 
-### 2. Extrair da referência (link, imagem ou Figma)
-- Figma: use o Figma MCP (`get_variable_defs`, `get_screenshot`, `get_design_context`) para ler cores, fontes e raios.
-- Imagem ou site: observe e anote.
-- Extraia **só**: paleta (marca 100/500/600/700, accent), fonte de display e de texto, raio (reto, suave ou pill), densidade (espaçamento mais justo ou mais arejado) e clima.
-- **Não copie** layout, textos, logos ou imagens da referência. A estrutura vem dos componentes do kit.
+### 2. Direção de arte (aprovação do usuário antes de codar)
+Escreva o `DESIGN.md` do projeto no formato já usado nos repositórios (frontmatter com `name`, `description` = conceito em uma frase, `colors`, `typography`, `rounded`, `spacing`; corpo com a metáfora e como ela vira forma). Defina:
+- **Conceito/metáfora** e de onde ele vem (o cliente, o ofício, o lugar), não da referência.
+- **Um gesto de assinatura** que só esse site tem (o sol da Lumina, os furos de renda da CR, a régua de cota do nutri).
+- **Composição por seção**, cada uma com motivo; ritmos diferentes entre seções.
+- Tipografia com papel claro (display, texto, eventual terceira voz como script ou mono).
+Pare e peça aprovação.
 
-### 3. Gerar o tema
-Escreva `themes/<cliente>.css` com os primitivos extraídos. A marca 500 precisa ter contraste ≥ 4.5 com branco (o botão usa texto branco sobre ela). Ajuste o tom até passar.
+### 3. Tema
+Crie `themes/<cliente>.css` com seletor `[data-theme="<cliente>"]`:
+1. Primitivos `--prim-*` **com o nome da metáfora** (`--prim-pano`, `--prim-latao`), valores do DESIGN.md.
+2. Mapeamento para o contrato semântico do kit (`--color-bg`, `--color-text`, `--color-primary`, `--color-text-on-primary`, `--font-display`, `--font-body`, `--text-3xl`, `--radius-control` etc.). Tema escuro inverte aqui.
+Rode o linter com `--theme` até o contraste passar.
 
-### 4. Montar as páginas
-Importe `tokens.css`, o tema e `components/index.jsx`. Componha as seções. Estilos extras da página vão num CSS próprio que também usa só tokens.
+### 4. Construir
+- Seções do site são **próprias do projeto**, escritas para o conceito, em CSS que usa só tokens (semânticos e de componente; primitivos só dentro do tema).
+- Use do kit apenas as peças de comportamento: `Container`, `Section`, `Button`, `Header` (skip link, nav), `ContactForm` (label, erro ligado ao campo), `FAQ` (`<details>` nativo), `Footer`. Restyle à vontade via tokens.
+- Conteúdo: nada inventado. Texto sem fonte vira `TODO:` com a origem esperada (`figma`, `usuário`, `proposta`).
+- Movimento só em `transform`/`opacity`/`clip-path`, com `prefers-reduced-motion`.
 
-### 5. Verificar antes de entregar
-Rode:
+### 5. Verificar
 ```bash
 node scripts/lint-tokens.mjs <pasta-do-site> --theme themes/<cliente>.css
 ```
-Corrija tudo até sair "Tudo certo". Depois passe pelo `CHECKLIST.md` e informe o resultado.
+Depois `CHECKLIST.md`, incluindo o teste de genericidade. Veja o site rodando (desktop e 375px) antes de dizer que está pronto.
 
 ### 6. Entregar
-Resuma em poucas linhas: tema criado, páginas e seções, tokens novos, componentes candidatos ao kit, TODOs de conteúdo e resultado do linter.
+Resumo curto: conceito, gesto de assinatura, tokens novos, resultado do linter, TODOs de conteúdo, e o que pode virar regra ou peça do kit.
+
+## Auditar um site existente
+Rode o linter na pasta do site, liste contagens por tipo (hex, px, fonte) e proponha o mapeamento dos tokens atuais para o contrato semântico, sem mudar o visual.
 
 ## Aprender com cada projeto
-Se você corrigiu a mesma coisa em dois projetos, proponha transformar isso em regra desta skill, token ou componente. O kit cresce assim.
-
-## Pesquisa (opcional)
-Se a skill `design-knowledge` (do repositório felipeszarena/sidebar-repo) estiver instalada, use-a para embasar decisões de UX com fontes, como padrão de formulário ou hierarquia de landing page.
+Correção repetida em dois projetos vira regra desta skill, token do contrato ou peça do kit. Layout nunca vira peça do kit.

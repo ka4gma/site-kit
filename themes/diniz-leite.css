@@ -1,0 +1,38 @@
+/* Tema: Diniz Leite Arquitetura (fonte: repo diniz-leite-redesign, src/styles/tokens.css) */
+[data-theme="diniz-leite"] {
+  --prim-areia: #e9e5dc;
+  --prim-pedra: #c6bbaa;
+  --prim-grafite: #34342f;
+  --prim-carvao: #171715;
+  --prim-branco: #f7f6f2;
+  --prim-font-display: "DM Serif Display", "Iowan Old Style", Georgia, serif;
+  --prim-font-sans: "Manrope Variable", "Manrope", system-ui, "Segoe UI", sans-serif;
+
+  --color-bg: var(--prim-branco);
+  --color-bg-subtle: var(--prim-areia);
+  --color-surface: var(--prim-branco);
+  --color-border: var(--prim-areia);
+  --color-border-strong: var(--prim-pedra);
+  --color-text: var(--prim-carvao);
+  --color-text-muted: var(--prim-grafite);
+  --color-text-subtle: var(--prim-grafite);
+  --color-text-on-primary: var(--prim-branco);
+  --color-primary: var(--prim-carvao);
+  --color-primary-hover: var(--prim-grafite);
+  --color-primary-active: var(--prim-carvao);
+  --color-primary-subtle: var(--prim-areia);
+  --color-focus: var(--prim-carvao);
+  --font-display: var(--prim-font-display);
+  --font-body: var(--prim-font-sans);
+  --weight-display: 400;
+  --text-3xl: clamp(2.75rem, 1.15rem + 5vw, 6rem);
+  --text-2xl: clamp(2.25rem, 1.25rem + 3.6vw, 5rem);
+  --leading-tight: 1.02;
+  --tracking-eyebrow: 0.16em;
+  --space-section: clamp(5rem, 3.2rem + 8vw, 11.5rem);
+  --container-max: 1440px;
+  --radius-control: 0px;
+  --radius-card: 0px;
+  --button-radius: 0px;
+  --shadow-card: none;
+}

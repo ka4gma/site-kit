@@ -11,7 +11,7 @@ const KIT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const themeIdx = args.indexOf("--theme");
 const theme = themeIdx >= 0 ? args[themeIdx + 1] : null;
-const root = args.find((a, i) => !a.startsWith("--") && i !== themeIdx + 1) || process.cwd();
+const root = args.find((a, i) => !a.startsWith("--") && (themeIdx < 0 || i !== themeIdx + 1)) || process.cwd();
 
 const SKIP_DIRS = new Set(["node_modules", "dist", "build", ".git", ".next", "tokens", "themes"]);
 const EXT = /\.(css|scss|jsx|tsx|js|ts)$/;

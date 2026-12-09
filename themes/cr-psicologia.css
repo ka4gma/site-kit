@@ -1,0 +1,44 @@
+/* Tema: CR Psicologia e Saúde · "Renda de Bilro" (fonte: repo cr-psicologia, DESIGN.md)
+   Primitivos com o nome da metáfora do cliente; semânticos mapeiam para o contrato do kit. */
+[data-theme="cr-psicologia"] {
+  /* 1. primitivos do cliente */
+  --prim-pano: #6B4A38;
+  --prim-pano-fundo: #523829;
+  --prim-fio: #FFFFFF;
+  --prim-areia: #E6D9D1;
+  --prim-papelao: #FBEBE6;
+  --prim-alfinete: #C4A594;
+  --prim-alfinete-claro: #F9DACF;
+  --prim-tinta: #343A40;
+  --prim-tinta-suave: #5B4B42;
+  --prim-erro: #8A2F1F;
+  --prim-font-serif: "Gilda Display", "Bodoni Moda", "Palatino Linotype", Georgia, serif;
+  --prim-font-sans: "Hanken Grotesk", system-ui, "Segoe UI", Roboto, sans-serif;
+
+  /* 2. mapeamento semântico */
+  --color-bg: var(--prim-papelao);
+  --color-bg-subtle: var(--prim-areia);
+  --color-surface: var(--prim-fio);
+  --color-border: var(--prim-areia);
+  --color-border-strong: var(--prim-alfinete);
+  --color-text: var(--prim-tinta);
+  --color-text-muted: var(--prim-tinta-suave);
+  --color-text-subtle: var(--prim-tinta-suave);
+  --color-text-on-primary: var(--prim-fio);
+  --color-primary: var(--prim-pano);
+  --color-primary-hover: var(--prim-pano-fundo);
+  --color-primary-active: var(--prim-pano-fundo);
+  --color-primary-subtle: var(--prim-alfinete-claro);
+  --color-danger: var(--prim-erro);
+  --color-focus: var(--prim-pano);
+  --font-display: var(--prim-font-serif);
+  --font-body: var(--prim-font-sans);
+  --weight-display: 400;
+  --text-3xl: clamp(2.6rem, 4.7vw, 4.5rem);
+  --text-2xl: clamp(2.2rem, 4.2vw, 3.6rem);
+  --leading-tight: 1.06;
+  --leading-body: 1.7;
+  --radius-control: 4px;
+  --radius-card: 4px;
+  --button-radius: 4px;
+}

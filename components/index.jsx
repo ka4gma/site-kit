@@ -1,4 +1,6 @@
-// Site Kit · componentes âncora. Estilo vem de kit.css (só tokens).
+// Site Kit · peças de comportamento e acessibilidade.
+// NÃO há seções prontas (hero, cards, CTA): a composição de cada site nasce da direção de arte do projeto.
+// Estas peças só garantem o que se repete em todo site: estrutura, estados, teclado, foco e formulário.
 import "./kit.css";
 
 export function Container({ children, className = "" }) {
@@ -23,6 +25,7 @@ export function Button({ variant = "primary", href, children, ...props }) {
 export function Header({ logo = "Marca", links = [], cta }) {
   return (
     <header className="header">
+      <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
       <Container className="header__inner">
         <a className="header__logo" href="/">{logo}</a>
         <nav className="header__nav" aria-label="Principal">
@@ -33,63 +36,6 @@ export function Header({ logo = "Marca", links = [], cta }) {
         </nav>
       </Container>
     </header>
-  );
-}
-
-export function Hero({ eyebrow, title, text, primary, secondary, image }) {
-  return (
-    <section className="hero section">
-      <Container className="hero__grid">
-        <div>
-          {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-          <h1 className="hero__title">{title}</h1>
-          {text && <p className="lead">{text}</p>}
-          <div className="hero__actions">
-            {primary && <Button href={primary.href}>{primary.label}</Button>}
-            {secondary && <Button variant="secondary" href={secondary.href}>{secondary.label}</Button>}
-          </div>
-        </div>
-        {image && <div className="hero__media"><img src={image.src} alt={image.alt} /></div>}
-      </Container>
-    </section>
-  );
-}
-
-export function Card({ title, text, image, elevated = false, children }) {
-  return (
-    <article className={`card ${elevated ? "card--elevated" : ""}`}>
-      {image && <img className="card__media" src={image.src} alt={image.alt} />}
-      {title && <h3 className="card__title">{title}</h3>}
-      {text && <p className="card__text">{text}</p>}
-      {children}
-    </article>
-  );
-}
-
-export function Grid({ children }) {
-  return <div className="grid">{children}</div>;
-}
-
-export function Split({ eyebrow, title, text, image, reverse = false, children }) {
-  return (
-    <div className={`split ${reverse ? "split--reverse" : ""}`}>
-      <div>
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h2>{title}</h2>
-        {text && <p className="lead">{text}</p>}
-        {children}
-      </div>
-      <div className="split__media"><img src={image.src} alt={image.alt} /></div>
-    </div>
-  );
-}
-
-export function Testimonial({ quote, author, role }) {
-  return (
-    <figure className="testimonial card">
-      <blockquote className="testimonial__quote">“{quote}”</blockquote>
-      <figcaption className="testimonial__author">{author}{role && ` · ${role}`}</figcaption>
-    </figure>
   );
 }
 
@@ -116,12 +62,16 @@ export function ContactForm({ fields, submitLabel = "Enviar", onSubmit }) {
   );
 }
 
-export function CTA({ title, text, action }) {
+/** items: [{ q, a }] */
+export function FAQ({ items }) {
   return (
-    <div className="cta">
-      <h2>{title}</h2>
-      {text && <p>{text}</p>}
-      {action && <Button href={action.href}>{action.label}</Button>}
+    <div className="faq">
+      {items.map((it) => (
+        <details className="faq__item" key={it.q}>
+          <summary>{it.q}</summary>
+          <p className="faq__answer">{it.a}</p>
+        </details>
+      ))}
     </div>
   );
 }

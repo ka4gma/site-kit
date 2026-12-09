@@ -1,53 +1,50 @@
 # Site Kit
 
-Base para criar sites em React sem começar do zero: **tokens em 3 camadas + 11 componentes + skill do Claude + linter**.
+Base técnica para os sites do estúdio: **contrato de tokens + peças acessíveis + skill do Claude + linter**.
+
+O kit padroniza a estrutura, nunca a aparência. Cada site continua com conceito e composição próprios (veja `AUDITORIA.md`).
 
 ## Como funciona
 
 ```
-referência / Figma ──▶ skill extrai paleta, fonte e clima ──▶ themes/<cliente>.css (só primitivos)
-                                                                   │
-tokens/tokens.css (semânticos) + components/ ◀────────────────────┘
-                                                                   ▼
-                                             site montado ──▶ linter + CHECKLIST ──▶ entrega
+referências (niche-reference-hunt) ─▶ DESIGN.md com conceito (aprovação) ─▶ themes/<cliente>.css
+                                                                                │  primitivos com nome da metáfora
+                                                                                │  + mapeamento para o contrato semântico
+seções próprias do projeto (só tokens) + peças do kit ◀────────────────────────┘
+                     │
+                     ▼
+            linter + CHECKLIST (inclui teste de genericidade) ─▶ entrega
 ```
 
 | Pasta | O que é |
 |---|---|
-| `tokens/tokens.css` | Primitivos (`--prim-*`), semânticos (`--color-*`, `--space-*`, `--text-*`) e de componente (`--button-*`, `--card-*`) |
-| `themes/` | Um arquivo por cliente, sobrescrevendo só primitivos |
-| `components/` | Header, Hero, Section, Button, Card, Grid, Split, Testimonial, ContactForm, CTA, Footer |
-| `scripts/lint-tokens.mjs` | Aponta valores soltos (hex, rgb, px, fonte) e checa contraste AA |
-| `skill/site-kit/SKILL.md` | Ensina o Claude a construir dentro do kit |
+| `tokens/tokens.css` | Base neutra e o **contrato semântico** (`--color-*`, `--space-*`, `--text-*`, `--font-*`) + tokens de componente |
+| `themes/` | Um arquivo por cliente (`[data-theme="cliente"]`). Hoje: CR Psicologia, Nutri Juliano, Lumina Curae, Amanda Figueiredo, Diniz Leite, extraídos dos repositórios |
+| `components/` | Só comportamento e acessibilidade: Container, Section, Button, Header (skip link), ContactForm, FAQ, Footer |
+| `scripts/lint-tokens.mjs` | Valores soltos (hex, rgb, px, fonte) + contraste AA dos pares principais |
+| `skill/site-kit/SKILL.md` | Fluxo do Claude e lista de padrões genéricos proibidos |
 | `CHECKLIST.md` | Critério de entrega |
-| `playground/` | Página de exemplo (clínica fictícia) |
+| `AUDITORIA.md` | Diagnóstico dos projetos atuais |
+| `playground/` | Mostruário: tokens e peças de cada tema, lidos ao vivo (base do dashboard) |
 
 ## Começar
 
 ```bash
 npm install
-npm run dev          # abre o exemplo
-npm run lint:tokens  # verifica valores soltos e contraste
-```
-
-Para checar o site de um cliente:
-
-```bash
+npm run dev                     # mostruário dos temas
 node scripts/lint-tokens.mjs caminho/do/site --theme themes/cliente.css
 ```
 
-## Instalar a skill no Claude Code
+## Instalar as skills no Claude Code
 
 ```bash
 mkdir -p ~/.claude/skills
 ln -s "$PWD/skill/site-kit" ~/.claude/skills/site-kit
 ```
 
-Depois é só pedir: *"Site para a clínica X, referência: [link ou Figma]"*. A skill gera o tema, monta as páginas com os componentes e roda o linter antes de entregar.
+A etapa de referências usa a sua skill **niche-reference-hunt** (repositório `ka4gma/niche-reference-hunt`).
 
-### Opcional: base de pesquisa do Felipe
-
-A skill `design-knowledge` (repositório [felipeszarena/sidebar-repo](https://github.com/felipeszarena/sidebar-repo)) busca artigos curados do Sidebar.io para embasar decisões de UX. Ela complementa o kit e não monta sites.
+Opcional: a skill **design-knowledge** do Felipe ([felipeszarena/sidebar-repo](https://github.com/felipeszarena/sidebar-repo)) busca artigos curados do Sidebar.io para embasar decisões. É pesquisa, não constrói sites.
 
 ```bash
 git clone https://github.com/felipeszarena/sidebar-repo && cd sidebar-repo && npm install
@@ -55,13 +52,9 @@ claude mcp add --scope user design-knowledge -- node "$PWD/knowledge/mcp-server.
 ln -s "$PWD/skill/design-knowledge" ~/.claude/skills/design-knowledge
 ```
 
-## Regras do kit
+## Regras
 
-1. Nenhum valor solto: tudo via `var(--...)`.
-2. Cliente novo = tema novo, alterando só primitivos.
-3. Componente novo só quando a composição não resolve, e no mesmo padrão.
-4. Se corrigiu a mesma coisa em dois projetos, vira regra, token ou componente.
-
-## Próximo passo
-
-Dashboard visual do kit: uma página que lê `tokens/` e `themes/` e mostra paletas, tipografia, componentes e o checklist por projeto.
+1. Conceito antes de código: DESIGN.md aprovado.
+2. Primitivos com o nome da metáfora; componentes e seções usam só o contrato semântico.
+3. Nenhum valor solto, nenhum conteúdo inventado.
+4. Layout nunca vira peça do kit. Correção repetida vira regra, token ou peça de comportamento.
